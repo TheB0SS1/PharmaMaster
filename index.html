@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaMaster | Professional Pharmacology Platform</title>
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --primary: #d32f2f; /* Medical Red */
+            --primary-dark: #b71c1c;
+            --primary-light: #ffcdd2;
+            --secondary: #2c3e50; /* Dark Blue/Grey */
+            --bg: #f4f6f8;
+            --white: #ffffff;
+            --success: #2e7d32;
+            --success-bg: #e8f5e9;
+            --error: #c62828;
+            --error-bg: #ffebee;
+            --text: #333333;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --radius: 12px;
+            --font: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font);
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.5px; }
+        .brand span { font-size: 0.8rem; opacity: 0.9; font-weight: 400; }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+        .btn-logout:hover { background: rgba(255,255,255,0.3); }
+
+        /* --- MAIN CONTAINER --- */
+        main {
+            flex: 1;
+            padding: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* --- DASHBOARD GRID --- */
+        .section-title {
+            color: var(--secondary);
+            margin-bottom: 1.2rem;
+            font-size: 1.3rem;
+            border-left: 5px solid var(--primary);
+            padding-left: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            border-color: var(--primary-light);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--secondary);
+        }
+        .card.exam::before { background: var(--primary); }
+
+        .card h3 { font-size: 1.15rem; margin-bottom: 8px; color: var(--secondary); }
+        .card p { font-size: 0.9rem; color: #666; margin-bottom: 15px; line-height: 1.4; }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #888;
+            font-weight: 600;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .badge.practice { background: #e3f2fd; color: #1565c0; }
+        .badge.exam { background: var(--primary-light); color: var(--primary-dark); }
+
+        /* --- QUIZ INTERFACE --- */
+        #quiz-container {
+            display: none; /* Hidden by default */
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            max-width: 800px;
+            margin: 0 auto;
+            overflow: hidden;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .quiz-header {
+            padding: 15px 20px;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .progress-bar-container {
+            flex: 1;
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            margin: 0 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .timer {
+            font-family: monospace;
+            font-size: 1.2rem;
+            color: var(--primary);
+            font-weight: bold;
+            background: #f9f9f9;
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid #eee;
+        }
+
+        .quiz-body { padding: 30px; }
+
+        .question-text {
+            font-size: 1.25rem;
+            line-height: 1.5;
+            color: var(--secondary);
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 15px 20px;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            color: var(--text);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #fdfdfd;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background-color: #fff5f5;
+            font-weight: 600;
+        }
+
+        /* Feedback States */
+        .option-btn.correct {
+            border-color: var(--success);
+            background-color: var(--success-bg);
+            color: var(--success);
+        }
+        .option-btn.wrong {
+            border-color: var(--error);
+            background-color: var(--error-bg);
+            color: var(--error);
+        }
+
+        .option-btn:disabled { cursor: default; }
+
+        .explanation-box {
+            margin-top: 25px;
+            padding: 15px;
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            color: #5d4037;
+            line-height: 1.5;
+            display: none; /* Hidden initially */
+            animation: slideDown 0.3s ease;
+        }
+
+        .quiz-footer {
+            padding: 20px 30px;
+            background: #fcfcfc;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border-radius: 6px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: #e0e0e0; color: #333; margin-right: 10px; }
+        .btn-secondary:hover { background: #d6d6d6; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* --- RESULTS VIEW --- */
+        #results-view {
+            display: none;
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            max-width: 600px;
+            margin: 20px auto;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0%, var(--bg) 0%);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            width: 130px; height: 130px;
+            background: white;
+            border-radius: 50%;
+        }
+        .score-number {
+            position: relative;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.85rem;
+            margin-top: auto;
+            border-top: 1px solid #eee;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .quiz-header { flex-direction: column; align-items: flex-start; }
+            .progress-bar-container { width: 100%; margin: 10px 0; }
+            .timer { align-self: flex-end; }
+            .question-text { font-size: 1.1rem; }
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <h1>PharmaMaster</h1>
+            <span>Designed by The Boss</span>
+        </div>
+        <div class="header-controls">
+            <!-- History or Settings could go here -->
+        </div>
+    </header>
+
+    <main id="dashboard">
+        <!-- SECTIONS AREA -->
+        <h2 class="section-title">Topic-Based Practice (Instant Feedback)</h2>
+        <div class="grid" id="sections-grid">
+            <!-- Cards injected via JS -->
+        </div>
+
+        <!-- EXAMS AREA -->
+        <h2 class="section-title">Comprehensive Exams (Timed)</h2>
+        <div class="grid" id="exams-grid">
+            <!-- Cards injected via JS -->
+        </div>
+    </main>
+
+    <!-- QUIZ CONTAINER -->
+    <div id="quiz-container">
+        <div class="quiz-header">
+            <button class="btn btn-secondary" style="font-size:0.9rem; padding: 5px 15px;" onclick="app.exitQuiz()">Exit</button>
+            <div class="progress-bar-container">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="timer" id="timer" style="display:none;">00:00</div>
+        </div>
+
+        <div class="quiz-body">
+            <div class="question-text" id="question-text">Question text here...</div>
+            <div class="options-list" id="options-list">
+                <!-- Options injected via JS -->
+            </div>
+            <div class="explanation-box" id="explanation-box">
+                <strong>Explanation:</strong> <span id="explanation-text"></span>
+            </div>
+        </div>
+
+        <div class="quiz-footer">
+            <button class="btn btn-primary" id="next-btn" onclick="app.nextQuestion()" disabled>Next Question</button>
+        </div>
+    </div>
+
+    <!-- RESULTS VIEW -->
+    <div id="results-view">
+        <h2 id="result-title">Assessment Completed</h2>
+        <div class="score-circle" id="score-circle">
+            <div class="score-number" id="score-number">0%</div>
+        </div>
+        <p id="result-message" style="color:#666; margin-bottom: 20px;"></p>
+        <div>
+            <button class="btn btn-secondary" onclick="app.showDashboard()">Back to Dashboard</button>
+            <button class="btn btn-primary" onclick="app.reviewMode()">Review Answers</button>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 PharmaMaster. All rights reserved. <br> Designed by The Boss.
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 20px; border-radius: 4px; opacity: 0; transition: opacity 0.3s; pointer-events: none;">
+        Progress Saved
+    </div>
+
+    <script>
+        /* 
+         * FULL DATASET 
+         * Processed from user input.
+         * Keys: q (question), o (options), a (answer index), r (reason)
+         */
+        const DB = {
+            sections: [
+                // SECTION 1
+                { id: 's1', title: 'Section 1: Anti-Inflammatory Drugs', desc: 'NSAIDs, Aspirin, Paracetamol, COX enzymes.', type: 'practice', questions: [
+                    { q: 'The main mechanism of action of NSAIDs is inhibition of:', o: ['Histamine', 'Cyclooxygenase (COX)', 'Substance P', 'Epinephrine'], a: 1, r: 'NSAIDs block the COX enzyme, which is responsible for converting arachidonic acid into prostaglandins.' },
+                    { q: 'Which of the following is NOT a typical effect of NSAIDs?', o: ['Analgesic', 'Antipyretic', 'Antibiotic', 'Anti-inflammatory'], a: 2, r: 'NSAIDs are painkillers, fever reducers, and anti-inflammatories, but they do not kill bacteria.' },
+                    { q: 'Why is Aspirin contraindicated in children with viral infections?', o: ['Risk of Peptic Ulcer', 'Risk of Reye’s Syndrome', 'Risk of Asthma', 'Risk of Diabetes'], a: 1, r: 'Aspirin use in children during viral illnesses is linked to Reye’s syndrome, a fatal condition affecting the brain and liver.' },
+                    { q: 'Which drug is considered the safest analgesic for a pregnant woman?', o: ['Aspirin', 'Ibuprofen', 'Paracetamol', 'Naproxen'], a: 2, r: 'Paracetamol is safe in pregnancy and has minimal effects on bleeding or the GI tract.' },
+                    { q: 'Paracetamol mainly acts on which enzyme in the CNS?', o: ['COX-1', 'COX-2', 'COX-3', 'Lipoxygenase'], a: 2, r: 'Paracetamol acts centrally on COX-3, which explains why it lacks peripheral anti-inflammatory effects.' },
+                    { q: 'Aspirin inhibits COX enzymes:', o: ['Reversibly', 'Irreversibly', 'Only in the liver', 'Temporarily for 2 hours'], a: 1, r: 'Aspirin binds irreversibly; the effect lasts until new platelets are produced.' },
+                    { q: 'How many days should Aspirin be stopped before a dental extraction?', o: ['1–2 days', '24 hours', '7–10 days', 'No need to stop'], a: 2, r: 'It takes 7-10 days for the body to produce new platelets to ensure proper clotting.' },
+                    { q: 'Which NSAID is contraindicated in asthmatic patients?', o: ['Paracetamol', 'Ibuprofen', 'Celecoxib', 'Acetaminophen'], a: 1, r: 'Ibuprofen can cause bronchoconstriction in asthmatics.' },
+                    { q: 'The primary purpose of inflammation is to:', o: ['Cause pain', 'Eliminate harmful stimuli and start healing', 'Increase blood pressure', 'Reduce body temperature'], a: 1, r: 'Inflammation is a natural defense mechanism to remove toxins/injuries and repair tissues.' },
+                    { q: 'Aspirin affects ______ more than ______:', o: ['COX-2, COX-1', 'COX-1, COX-2', 'COX-3, COX-1', 'Platelets, Brain'], a: 1, r: 'Aspirin has a higher affinity for inhibiting COX-1.' },
+                    { q: 'Acute inflammation usually lasts for:', o: ['Months', 'Years', 'A few hours to a few days', 'Forever'], a: 2, r: 'Acute inflammation is short-term; if it lasts longer, it becomes chronic.' },
+                    { q: 'Which drug is "not considered a typical NSAID" due to minimal anti-inflammatory action?', o: ['Diclofenac', 'Paracetamol', 'Ibuprofen', 'Naproxen'], a: 1, r: 'Paracetamol has very weak peripheral anti-inflammatory action.' },
+                    { q: 'Chemical mediators released during cell damage activate:', o: ['The respiratory system', 'The immune system', 'The digestive system', 'None of the above'], a: 1, r: 'Damaged cells release chemicals that trigger the immune response.' },
+                    { q: 'NSAIDs are widely used in dentistry to control:', o: ['Post-operative pain', 'Bacterial infections', 'Tooth decay', 'Orthodontic movement'], a: 0, r: 'Their analgesic and anti-inflammatory properties manage pain after dental procedures.' },
+                    { q: 'If a patient is allergic to one NSAID, the dentist should:', o: ['Give a smaller dose', 'Avoid all NSAIDs', 'Give Aspirin', 'Combine it with Paracetamol'], a: 1, r: 'Cross-sensitivity is common; allergies must be avoided completely.' },
+                    { q: 'Prostaglandins are responsible for:', o: ['Reducing pain', 'Mediating inflammation and pain', 'Increasing blood clotting', 'Cooling the body'], a: 1, r: 'Prostaglandins are key mediators that signal pain and inflammation.' },
+                    { q: 'Which drug is preferred for an 8-year-old with a viral infection and dental pain?', o: ['Aspirin', 'Ibuprofen', 'Acetaminophen', 'Indomethacin'], a: 2, r: 'It is safe for children and does not cause Reye\'s syndrome.' },
+                    { q: 'Aspirin\'s antiplatelet effect is due to inhibition of:', o: ['Prostaglandins', 'Thromboxanes', 'Histamine', 'Serotonin'], a: 1, r: 'Thromboxanes are necessary for platelet aggregation.' },
+                    { q: 'Wait time to restart Aspirin after surgery is:', o: ['Immediately', '2–3 days', '10 days', '1 month'], a: 1, r: 'This allows initial healing and clot stabilization.' },
+                    { q: 'Which is a "selective COX-2 inhibitor" mentioned in the text?', o: ['Ibuprofen', 'Aspirin', 'Celecoxib', 'Paracetamol'], a: 2, r: 'Celecoxib is specifically listed under NSAIDs used in dentistry (as a COX-2 inhibitor).' },
+                    { q: 'Inflammation is always a harmful process.', o: ['True', 'False'], a: 1, r: 'It\'s a natural healing process.' },
+                    { q: 'NSAIDs stand for Non-Steroidal Anti-Inflammatory Drugs.', o: ['True', 'False'], a: 0, r: 'Correct acronym.' },
+                    { q: 'Paracetamol is the best choice for patients with peptic ulcers.', o: ['True', 'False'], a: 0, r: 'It does not irritate the stomach lining like NSAIDs.' },
+                    { q: 'Aspirin is recommended for breastfeeding mothers in late pregnancy.', o: ['True', 'False'], a: 1, r: 'NSAIDs are not recommended in late pregnancy.' },
+                    { q: 'COX enzyme converts arachidonic acid into prostaglandins.', o: ['True', 'False'], a: 0, r: 'Correct biochemical pathway.' },
+                    { q: 'Paracetamol is highly effective at reducing swelling (inflammation).', o: ['True', 'False'], a: 1, r: 'It has minimal anti-inflammatory effect.' },
+                    { q: 'Ibuprofen helps asthmatic patients breathe better.', o: ['True', 'False'], a: 1, r: 'It can cause bronchoconstriction.' },
+                    { q: 'Reye’s syndrome affects the liver and the brain.', o: ['True', 'False'], a: 0, r: 'It affects both organs.' },
+                    { q: 'Aspirin is used as an antiplatelet drug to prevent clotting.', o: ['True', 'False'], a: 0, r: 'Irreversible inhibition.' },
+                    { q: 'Prostaglandin synthesis occurs in the hypothalamus to regulate fever.', o: ['True', 'False'], a: 0, r: 'PGs reset the set point.' }
+                ]},
+                // SECTION 2
+                { id: 's2', title: 'Section 2: Narcotic Analgesics', desc: 'Morphine, Opioids, Receptors, Antagonists.', type: 'practice', questions: [
+                    { q: 'Morphine is derived from which plant?', o: ['Cannabis', 'Papaver somniferum', 'Atropa belladonna', 'Digitalis'], a: 1, r: 'Morphine is a natural alkaloid obtained from the opium poppy.' },
+                    { q: 'The principal cause of death in morphine overdose is:', o: ['Liver failure', 'Renal failure', 'Respiratory depression', 'Cardiac arrest'], a: 2, r: 'Morphine depresses the respiratory center, leading to hypoventilation and failure.' },
+                    { q: 'Morphine causes the pupil to become:', o: ['Dilated (Mydriasis)', 'Pin-point (Miosis)', 'Stay normal', 'Blue'], a: 1, r: 'Morphine stimulates the oculomotor nerve nucleus, causing severe constriction.' },
+                    { q: 'Which drug is an opioid antagonist used to treat morphine overdose?', o: ['Methadone', 'Fentanyl', 'Naltrexone/Naloxone', 'Codeine'], a: 2, r: 'These drugs block opioid receptors and reverse the effects of morphine.' },
+                    { q: 'Morphine is contraindicated in head injuries because it:', o: ['Causes sleepiness', 'Increases intracranial pressure', 'Reduces blood sugar', 'Causes skin rash'], a: 1, r: 'Morphine causes cerebral vasodilation, which raises CSF and intracranial pressure.' },
+                    { q: 'Which opioid is 100 times more potent than morphine?', o: ['Codeine', 'Meperidine', 'Fentanyl', 'Tramadol'], a: 2, r: 'Fentanyl is a highly potent synthetic opioid used for severe pain.' },
+                    { q: 'Morphine is NOT effective in treating:', o: ['Visceral pain', 'Cancer pain', 'Itching', 'Post-operative pain'], a: 2, r: 'Morphine triggers histamine release, which can actually cause or worsen itching.' },
+                    { q: 'Methadone is used in heroin rehabilitation because it:', o: ['Is not addictive', 'Has a long duration of action and milder withdrawal', 'Is an antagonist', 'Is a natural product'], a: 1, r: 'Its long-acting nature makes the transition away from heroin smoother.' },
+                    { q: 'The specific receptor primarily responsible for morphine’s analgesic effect is:', o: ['Alpha receptor', 'Mu (μ) receptor', 'Beta receptor', 'Nicotinic receptor'], a: 1, r: 'The Mu receptor is the main site for opioid-induced analgesia and euphoria.' },
+                    { q: 'Morphine causes constipation by:', o: ['Increasing GI motility', 'Decreasing GI motility', 'Increasing water in stool', 'Killing gut bacteria'], a: 1, r: 'Morphine slows down the movement of the intestines.' },
+                    { q: 'Morphine produces euphoria by decreasing which neurotransmitter?', o: ['Dopamine', 'Acetylcholine', 'Norepinephrine (NE)', 'Serotonin'], a: 2, r: 'Decreased NE levels contribute to emotional relief and euphoria.' },
+                    { q: 'Which of the following describes morphine analgesia?', o: ['Sensory only', 'Emotional only', 'Sensory and Emotional', 'None of the above'], a: 2, r: 'It changes both the perception of pain and the emotional reaction to it.' },
+                    { q: 'Morphine is contraindicated during labor because it can cause:', o: ['Maternal hypertension', 'Neonatal asphyxia', 'Rapid delivery', 'Increased appetite'], a: 1, r: 'It crosses the placenta and depresses the baby\'s respiration.' },
+                    { q: 'Morphine\'s effect on the cardiovascular system includes:', o: ['Tachycardia and Hypertension', 'Bradycardia and Hypotension', 'No effect', 'Arrhythmia only'], a: 1, r: 'It stimulates the vagus nucleus and inhibits the vasomotor center.' },
+                    { q: 'Tolerance to morphine means:', o: ['The drug becomes more toxic', 'Higher doses are needed to get the same effect', 'The drug is no longer needed', 'The patient is allergic'], a: 1, r: 'Repeated use leads to a diminished response.' },
+                    { q: 'Morphine stimulates the CTZ, leading to:', o: ['Hunger', 'Nausea and vomiting', 'Dizziness', 'Better vision'], a: 1, r: 'The Chemoreceptor Trigger Zone (CTZ) controls the vomiting reflex.' },
+                    { q: 'Which condition makes a patient more sensitive to morphine\'s metabolic-lowering effects?', o: ['Hyperthyroidism', 'Myxoedema (Hypothyroidism)', 'Hypertension', 'Insomnia'], a: 1, r: 'Patients with low metabolism (hypothyroid) cannot process morphine normally.' },
+                    { q: 'Morphine acts on the spinal cord to decrease the release of:', o: ['Insulin', 'Substance P', 'Calcium', 'Thyroxine'], a: 1, r: 'Substance P is a key neurotransmitter in transmitting pain signals.' },
+                    { q: 'The term "Narcosis" refers to:', o: ['Pain relief', 'State of stupor or sleep', 'Muscle growth', 'Rapid heart rate'], a: 1, r: 'Opioids (Narcotics) induce sleep and numbness.' },
+                    { q: 'Why is morphine given parenterally (injection)?', o: ['It tastes bad', 'Oral absorption is unreliable', 'It works slower by injection', 'To avoid tooth decay'], a: 1, r: 'Morphine has poor oral bioavailability compared to injections.' },
+                    { q: 'Morphine causes diarrhea.', o: ['True', 'False'], a: 1, r: 'It causes constipation.' },
+                    { q: 'Morphine can be used to treat a cough.', o: ['True', 'False'], a: 0, r: 'It depresses the cough center.' },
+                    { q: 'Naloxone can trigger withdrawal symptoms in an addict.', o: ['True', 'False'], a: 0, r: 'It reverses opioid effects abruptly.' },
+                    { q: 'Morphine increases the temperature of the body.', o: ['True', 'False'], a: 1, r: 'It causes hypothermia.' },
+                    { q: 'Morphine causes the pupils to dilate.', o: ['True', 'False'], a: 1, r: 'It causes miosis/constriction.' },
+                    { q: 'Morphine is safe to use in patients with bronchial asthma.', o: ['True', 'False'], a: 1, r: 'It causes bronchospasm.' },
+                    { q: 'Fentanyl is less potent than morphine.', o: ['True', 'False'], a: 1, r: 'It is 100x more potent.' },
+                    { q: 'Morphine decreases intracranial pressure.', o: ['True', 'False'], a: 1, r: 'It increases it.' },
+                    { q: 'Addiction includes both physical and psychological dependence.', o: ['True', 'False'], a: 0, r: 'Correct definition.' },
+                    { q: 'Morphine does not cross the placenta.', o: ['True', 'False'], a: 1, r: 'It crosses easily.' }
+                ]},
+                // SECTION 3
+                { id: 's3', title: 'Section 3: Locally Acting Drugs', desc: 'Antiseptics, Astringents, Emollients, Coagulants.', type: 'practice', questions: [
+                    { q: 'Which of the following is a "Local Coagulant"?', o: ['Ethanol', 'Local Thrombin powder', 'Glycerin', 'Lanolin'], a: 1, r: 'Thrombin directly converts fibrinogen to fibrin to form a clot.' },
+                    { q: 'The most widely used antiseptic in dentistry is:', o: ['Hydrogen Peroxide', 'Chlorhexidine', 'Ethanol', 'Potassium Permanganate'], a: 1, r: 'Chlorhexidine (0.12-0.2%) is the gold standard for oral rinses.' },
+                    { q: 'Substances that precipitate proteins to protect underlying tissues are:', o: ['Emollients', 'Demulcents', 'Astringents', 'Disinfectants'], a: 2, r: 'Astringents like tannic acid work by protein precipitation.' },
+                    { q: 'Which concentration of Ethyl Alcohol is used as an astringent/antiseptic?', o: ['10%', '50%', '70%', '100%'], a: 2, r: '70% is the optimal concentration for penetrating bacterial cell walls.' },
+                    { q: 'Local anesthetics work better in which medium?', o: ['Acidic', 'Alkaline', 'Neutral', 'It doesn\'t matter'], a: 1, r: 'An alkaline medium favors the unionized form of the drug, which can cross the nerve membrane.' },
+                    { q: 'In the presence of inflammation (acidosis), local anesthesia is:', o: ['More effective', 'Less effective', 'The same', 'Toxic'], a: 1, r: 'Acidic environments ionize the anesthetic, preventing it from entering the nerve fiber.' },
+                    { q: 'Which substance is a "Domestic Demulcent"?', o: ['Zinc Sulphate', 'Egg white', 'Dettol', 'Formaldehyde'], a: 1, r: 'Egg white and milk are common household demulcents that protect mucous membranes.' },
+                    { q: '"Oily substances" that soften the skin are called:', o: ['Antiseptics', 'Emollients', 'Coagulants', 'Astringents'], a: 1, r: 'Emollients like liquid paraffin form a film to prevent water evaporation.' },
+                    { q: 'Disinfectants are applied to:', o: ['Living skin', 'Infected wounds', 'Inert objects (instruments)', 'The eyes'], a: 2, r: 'Disinfectants are too harsh for living tissue and are used for surfaces and tools.' },
+                    { q: 'Hydrogen Peroxide helps in:', o: ['Softening skin', 'Removing slough and ear wax', 'Reducing blood sugar', 'General anesthesia'], a: 1, r: 'Its effervescent action helps mechanically clean wounds and ears.' },
+                    { q: 'Dettol is the trade name for:', o: ['Chlorhexidine', 'Chloroxylenol', 'Cresol', 'Formaldehyde'], a: 1, r: 'Chloroxylenol is the active ingredient in Dettol.' },
+                    { q: 'What is the effect of "Local ice cold application"?', o: ['Vasodilation', 'Vasoconstriction', 'Increased bleeding', 'Nerve growth'], a: 1, r: 'Cold causes blood vessels to shrink, which stops bleeding.' },
+                    { q: 'Tannic acid is an example of:', o: ['Local Anesthetic', 'Local Astringent', 'Local Emollient', 'Local Demulcent'], a: 1, r: 'It is used to stop bleeding gums by precipitating proteins.' },
+                    { q: 'Formaldehyde is classified as a:', o: ['Demulcent', 'Aldehyde disinfectant', 'Local anesthetic', 'Halogen'], a: 1, r: 'It is a strong aldehyde used for disinfecting instruments.' },
+                    { q: 'Which oil is NOT an emollient?', o: ['Olive oil', 'Lanolin', 'Sulfuric acid', 'Liquid paraffin'], a: 2, r: 'Sulfuric acid is a corrosive chemical, not an emollient.' },
+                    { q: 'Adrenaline is used locally to:', o: ['Increase pain', 'Cause vasoconstriction and stop bleeding', 'Soften the skin', 'Induce sleep'], a: 1, r: 'As a neurohormone, it constricts vessels to provide hemostasis.' },
+                    { q: 'Potassium permanganate at "high concentrations" can cause:', o: ['Healing', 'Burns', 'Numbness', 'Hair growth'], a: 1, r: 'It is a strong oxidizing agent that is tissue-toxic if not diluted.' },
+                    { q: 'Which drug is used for "Gingivitis" as a protective layer?', o: ['Local Anesthetic', 'Demulcent', 'Disinfectant', 'Thrombin'], a: 1, r: 'Demulcents form a colloidal protective layer over inflamed gums.' },
+                    { q: 'Which of the following is a "Biguanide"?', o: ['Ethanol', 'Chlorhexidine', 'Zinc', 'Adrenaline'], a: 1, r: 'Chlorhexidine belongs to the biguanide chemical class.' },
+                    { q: 'Cresol is used for:', o: ['Oral rinse', 'Disinfecting utensils and washing hands', 'Eye drops', 'Treating asthma'], a: 1, r: 'It is a powerful antiseptic/disinfectant for heavy-duty cleaning.' },
+                    { q: 'Local anesthetics cause a total loss of consciousness.', o: ['True', 'False'], a: 1, r: 'They only cause localized loss of sensation.' },
+                    { q: 'Astringents can be used to treat bleeding gums.', o: ['True', 'False'], a: 0, r: 'They precipitate proteins to stop bleeding.' },
+                    { q: 'Emollients are used to prepare ointments and creams.', o: ['True', 'False'], a: 0, r: 'They soften skin.' },
+                    { q: 'Local pressure is a physical method to stop bleeding.', o: ['True', 'False'], a: 0, r: 'Correct mechanism.' },
+                    { q: 'Sodium hypochlorite is used as a local anesthetic.', o: ['True', 'False'], a: 1, r: 'It is a disinfectant.' },
+                    { q: 'Demulcents have high molecular weight.', o: ['True', 'False'], a: 0, r: 'They are colloidal substances.' },
+                    { q: 'Inflammation increases the effectiveness of local anesthesia.', o: ['True', 'False'], a: 1, r: 'It decreases it (acidosis).' },
+                    { q: 'Chlorhexidine is used in toothpastes at 0.5-1% concentration.', o: ['True', 'False'], a: 0, r: 'Correct concentration for oral use.' },
+                    { q: 'Antiseptics are safe to use on living skin.', o: ['True', 'False'], a: 0, r: 'Unlike disinfectants, they can be used on living tissue.' },
+                    { q: 'Beeswax is an example of a local emollient.', o: ['True', 'False'], a: 0, r: 'It is a waxy emollient.' }
+                ]},
+                // SECTION 4
+                { id: 's4', title: 'Section 4: Diabetes Mellitus', desc: 'Insulin, Metformin, Types of Diabetes.', type: 'practice', questions: [
+                    { q: 'Type 1 Diabetes Mellitus is characterized by:', o: ['Insulin resistance', 'Obesity', 'Autoimmune destruction of β-cells', 'High insulin levels'], a: 2, r: 'Type 1 is an autoimmune disease where the body destroys its own insulin-producing cells.' },
+                    { q: 'Which cells in the Pancreas secrete Insulin?', o: ['Alpha cells', 'Beta (β) cells', 'Delta cells', 'F-cells'], a: 1, r: 'Beta cells are responsible for insulin; Alpha cells secrete glucagon.' },
+                    { q: 'Ketosis is more common in:', o: ['Type 2 DM', 'Type 1 DM', 'Gestational Diabetes', 'Healthy individuals'], a: 1, r: 'The absolute lack of insulin in Type 1 leads to fat breakdown and ketone production.' },
+                    { q: 'Metformin (Glucophage) belongs to which class?', o: ['Sulphonylureas', 'Biguanides', 'Meglitinides', 'Incretin Mimetics'], a: 1, r: 'Metformin is the primary drug in the biguanide class.' },
+                    { q: '"Short Acting" (Regular) insulin has a duration of:', o: ['15 minutes', '5–7 hours', '24 hours', '3 days'], a: 1, r: 'Regular insulin (Humulin R) is short-acting, lasting roughly 5-7 hours.' },
+                    { q: 'Which of the following is an "Insulin Secretagogue"?', o: ['Metformin', 'Glibenclamide', 'Acarbose', 'Pioglitazone'], a: 1, r: 'Sulphonylureas like Glibenclamide stimulate the pancreas to secrete more insulin.' },
+                    { q: 'Gestational Diabetes occurs during:', o: ['Childhood', 'Pregnancy', 'Old age', 'Adolescence'], a: 1, r: 'It is a type of diabetes that first appears during pregnancy.' },
+                    { q: 'Mixtard 70/30 contains:', o: ['70% Regular, 30% NPH', '70% NPH, 30% Regular', '70% Water, 30% Insulin', '50% NPH, 50% Regular'], a: 1, r: 'The larger number usually represents the intermediate-acting (NPH) component.' },
+                    { q: 'The first line of treatment for Type 2 DM is:', o: ['Insulin injection', 'Surgery', 'Diet and Exercise', 'Antibiotics'], a: 2, r: 'Lifestyle modification is the foundation of Type 2 management.' },
+                    { q: 'A systemic side effect of insulin is:', o: ['Hypertension', 'Hypoglycemic coma', 'Hyperglycemia', 'Dry skin'], a: 1, r: 'Too much insulin or skipping a meal can drop blood sugar to dangerous levels.' },
+                    { q: 'Type 2 DM is strongly associated with:', o: ['Viral infections', 'Obesity', 'Childhood onset', 'Total lack of insulin'], a: 1, r: 'Obesity is a major contributing factor to insulin resistance in Type 2 DM.' },
+                    { q: 'Which hormone is secreted by Alpha cells to increase blood glucose?', o: ['Insulin', 'Glucagon', 'Somatostatin', 'Gastrin'], a: 1, r: 'Glucagon works opposite to insulin to raise blood sugar.' },
+                    { q: 'Intermediate-acting insulin has an onset of:', o: ['15 minutes', '1–2 hours', '6 hours', '12 hours'], a: 1, r: 'It takes longer to start working compared to short-acting insulin.' },
+                    { q: 'Which oral drug inhibits the enzyme α-Glucosidase?', o: ['Metformin', 'Acarbose', 'Amaryl', 'Sitagliptin'], a: 1, r: 'Acarbose slows down the digestion of carbohydrates in the intestine.' },
+                    { q: 'Secondary DM can be caused by:', o: ['Healthy diet', 'Other diseases or medications', 'Genetics only', 'Exercise'], a: 1, r: 'Secondary diabetes results from another medical condition or drug treatment.' },
+                    { q: 'Ultra-Short acting insulin (Rapid) starts working in:', o: ['5 minutes', '15 minutes', '1 hour', '4 hours'], a: 1, r: 'It is designed to be taken right before meals for rapid control.' },
+                    { q: 'Which insulin can be given via IV (Intravenous) route?', o: ['NPH', 'Mixtard', 'Regular (Short-acting)', 'Glargine'], a: 2, r: 'Only clear, regular insulin is safe for IV use, especially in emergencies like DKA.' },
+                    { q: 'The key problem in Type 2 DM is:', o: ['Antibody production', 'Insulin resistance', 'Destruction of the pancreas', 'Low sugar intake'], a: 1, r: 'The body produces insulin, but the cells do not respond to it correctly.' },
+                    { q: 'Sitagliptin belongs to which class of drugs?', o: ['DPP-4 Inhibitors', 'Sulphonylureas', 'Biguanides', 'Alpha-glucosidase inhibitors'], a: 0, r: 'It is one of the novel oral antidiabetics that inhibits the DPP-4 enzyme.' },
+                    { q: 'Insulin Lipodystrophy is a:', o: ['Brain disorder', 'Local side effect at the injection site', 'Type of heart disease', 'Vision problem'], a: 1, r: 'It involves changes in the fat tissue where insulin is frequently injected.' },
+                    { q: 'Type 2 DM is the most common form of diabetes (90%).', o: ['True', 'False'], a: 0, r: 'Correct statistic.' },
+                    { q: 'Insulin is required for all Type 1 DM patients.', o: ['True', 'False'], a: 0, r: 'Absolute deficiency.' },
+                    { q: 'Alpha cells of the pancreas secrete somatostatin.', o: ['True', 'False'], a: 1, r: 'Delta cells do.' },
+                    { q: 'Ketosis is rare in Type 2 DM.', o: ['True', 'False'], a: 0, r: 'Common in Type 1.' },
+                    { q: 'Metformin stimulates the pancreas to produce more insulin.', o: ['True', 'False'], a: 1, r: 'It is a sensitizer.' },
+                    { q: 'Regular insulin is a clear solution.', o: ['True', 'False'], a: 0, r: 'It is not cloudy.' },
+                    { q: 'Type 1 DM usually appears after the age of 40.', o: ['True', 'False'], a: 1, r: 'Usually childhood-onset.' },
+                    { q: 'Oral antidiabetic drugs can be used to treat Type 1 DM.', o: ['True', 'False'], a: 1, r: 'Only insulin works for Type 1.' },
+                    { q: 'Insulin resistance can be caused by defects in glucose transporters.', o: ['True', 'False'], a: 0, r: 'Mechanism of resistance.' },
+                    { q: 'Hypoglycemia is a condition of high blood sugar.', o: ['True', 'False'], a: 1, r: 'It is low blood sugar.' }
+                ]},
+                // SECTION 5
+                { id: 's5', title: 'Section 5: Blood Disorders', desc: 'Hemophilia, Vitamin K, Clotting factors.', type: 'practice', questions: [
+                    { q: 'Which vitamin is essential for the synthesis of clotting factors II, VII, IX, and X?', o: ['Vitamin A', 'Vitamin C', 'Vitamin K', 'Vitamin D'], a: 2, r: 'These are known as the "Vitamin K-dependent" clotting factors (1972).' },
+                    { q: 'Hemophilia A is caused by a deficiency of Factor:', o: ['VII', 'VIII', 'IX', 'XI'], a: 1, r: 'Type A is the most common and is a deficiency of Factor VIII.' },
+                    { q: 'Which drug inhibits fibrinolysis (prevents the breakdown of clots)?', o: ['Heparin', 'Warfarin', 'Tranexamic acid', 'Aspirin'], a: 2, r: 'Tranexamic acid is an antiplasmin agent that helps stop bleeding by stabilizing clots.' },
+                    { q: 'Hemostasis is the process of:', o: ['Blood cells dying', 'Stopping bleeding', 'Increasing blood flow', 'Making new red blood cells'], a: 1, r: 'Hemostasis refers to the body\'s natural way of stopping hemorrhage.' },
+                    { q: '"Christmas Disease" is another name for:', o: ['Hemophilia A', 'Hemophilia B', 'Thrombocytopenia', 'Vitamin K deficiency'], a: 1, r: 'Hemophilia B (Factor IX deficiency) is commonly known as Christmas disease.' },
+                    { q: 'The liquid-to-gel change in blood is called:', o: ['Hemolysis', 'Coagulation', 'Precipitation', 'Oxidation'], a: 1, r: 'Coagulation results in the formation of a solid fibrin clot.' },
+                    { q: 'Which of the following is a cause of Vitamin K deficiency?', o: ['Excessive exercise', 'Abnormalities of fat absorption', 'High sugar diet', 'Drinking too much water'], a: 1, r: 'Vitamin K is fat-soluble; if fat isn\'t absorbed, the vitamin won\'t be either.' },
+                    { q: 'Thrombocytopenia refers to a low count of:', o: ['Red blood cells', 'White blood cells', 'Platelets', 'Plasma proteins'], a: 2, r: '"Thrombo" refers to platelets; "penia" means deficiency.' },
+                    { q: 'Which factor is converted into Fibrin by Thrombin?', o: ['Prothrombin', 'Fibrinogen', 'Calcium', 'Factor VIII'], a: 1, r: 'Fibrinogen is the soluble precursor that becomes the solid fibrin mesh.' },
+                    { q: 'Antiplasmin agents are valuable for:', o: ['Preventing heart attacks', 'Management of acute bleeding in hemophiliacs', 'Lowering cholesterol', 'Treating infections'], a: 1, r: 'They stop the premature breakdown of clots in patients who can\'t clot well.' },
+                    { q: 'Aminocaproic acid works by:', o: ['Increasing platelets', 'Inhibiting plasminogen activation', 'Blocking Vitamin K', 'Thinning the blood'], a: 1, r: 'It prevents the formation of plasmin, the enzyme that dissolves clots.' },
+                    { q: 'Hemophilia usually affects:', o: ['Females only', 'Males only', 'Elderly only', 'Infants only'], a: 1, r: 'It is a genetic disorder typically linked to the X chromosome, expressing in males.' },
+                    { q: 'Purified human blood clotting factors carry a risk of:', o: ['Hair loss', 'Infection (like viruses)', 'Stronger bones', 'Better memory'], a: 1, r: 'Since they are derived from human blood, there\'s a potential risk of blood-borne pathogens.' },
+                    { q: 'Vitamin K1 is also known as:', o: ['Menadione', 'Phytonadione', 'Calcifediol', 'Retinol'], a: 1, r: 'Phytonadione is the scientific name for K1 (found in plants).' },
+                    { q: 'The first step in hemostasis is:', o: ['Fibrin clot formation', 'Platelet plug', 'Vascular spasm', 'Coagulation cascade'], a: 2, r: 'The blood vessel immediately constricts (spasm) to reduce blood flow.' },
+                    { q: 'Prothrombinase is formed during:', o: ['Digestion', 'The activation of the coagulation cascade', 'Breathing', 'Muscle contraction'], a: 1, r: 'Prothrombinase is the enzyme complex that starts the conversion of prothrombin to thrombin.' },
+                    { q: 'Which of the following can cause inadequate blood clotting?', o: ['Vitamin C deficiency', 'Liver disease', 'Hyperthyroidism', 'Common cold'], a: 1, r: 'The liver produces most clotting factors; disease reduces their production.' },
+                    { q: 'Treatment for Thrombocytopenia purpura involves:', o: ['Giving Vitamin K', 'Administration of platelets', 'Giving Factor VIII', 'Antibiotics'], a: 1, r: 'Since the problem is low platelets, replacing them is the direct treatment.' },
+                    { q: 'Hemophilia C is a deficiency of Factor:', o: ['VIII', 'IX', 'XI', 'XII'], a: 2, r: 'Factor XI deficiency leads to Hemophilia C.' },
+                    { q: 'Calcium (Ca++) is needed in the clotting process to convert:', o: ['Fibrin to Fibrinogen', 'Prothrombin to Thrombin', 'Platelets to Factor VIII', 'Vitamin K to Vitamin D'], a: 1, r: 'Calcium is a vital cofactor in the enzymatic steps of the clotting cascade.' },
+                    { q: 'Hemostasis is the same as Hemorrhage.', o: ['True', 'False'], a: 1, r: 'They are opposites.' },
+                    { q: 'Vitamin K is a water-soluble vitamin.', o: ['True', 'False'], a: 1, r: 'It is fat-soluble.' },
+                    { q: 'Hemophilia A is the most common type (80%).', o: ['True', 'False'], a: 0, r: 'Correct statistic.' },
+                    { q: 'Newborns are often deficient in Vitamin K.', o: ['True', 'False'], a: 0, r: 'Gut bacteria not established yet.' },
+                    { q: 'Thrombin converts Fibrinogen into Fibrin.', o: ['True', 'False'], a: 0, r: 'Correct reaction.' },
+                    { q: 'Antiplatelet drugs are used to enhance clotting.', o: ['True', 'False'], a: 1, r: 'They reduce clotting.' },
+                    { q: 'Liver dysfunction can lead to bleeding disorders.', o: ['True', 'False'], a: 0, r: 'Liver synthesizes clotting factors.' },
+                    { q: 'Vascular spasm is the third step of hemostasis.', o: ['True', 'False'], a: 1, r: 'It is the first.' },
+                    { q: 'Recombinant DNA technology is used to produce clotting factors.', o: ['True', 'False'], a: 0, r: 'Used for treatment.' },
+                    { q: 'Menadione is Vitamin K2.', o: ['True', 'False'], a: 0, r: 'It is the synthetic form.' }
+                ]},
+                // SECTION 6
+                { id: 's6', title: 'Section 6: Calcium Regulators', desc: 'PTH, Calcitonin, Vitamin D, Bisphosphonates.', type: 'practice', questions: [
+                    { q: 'Where is 99% of the body\'s Calcium stored?', o: ['Blood', 'Muscles', 'Bones', 'Brain'], a: 2, r: 'Bones act as the primary reservoir for calcium and phosphorus.' },
+                    { q: 'Parathyroid Hormone (PTH) is secreted in response to:', o: ['High blood calcium', 'Low blood calcium', 'High blood sugar', 'Low Vitamin D'], a: 1, r: 'When calcium levels drop, PTH is released to pull calcium from bones into the blood.' },
+                    { q: 'Which hormone is the "Opposite of PTH" and lowers blood calcium?', o: ['Insulin', 'Vitamin D', 'Calcitonin', 'Thyroxine'], a: 2, r: 'Calcitonin inhibits bone resorption to decrease serum calcium levels.' },
+                    { q: 'Vitamin D3 is synthesized in the skin via:', o: ['Infrared rays', 'UV rays', 'Visible light', 'Heat'], a: 1, r: 'Sunlight (UV rays) converts 7-dehydrocholesterol in the skin to Vitamin D3.' },
+                    { q: 'Activation of Vitamin D occurs first in the ______ and then in the ______.', o: ['Kidney, Liver', 'Liver, Kidney', 'Bone, Muscle', 'Skin, Heart'], a: 1, r: 'The liver produces 25-hydroxy Vit D, and the kidney converts it to the active 1,25-dihydroxy Vit D.' },
+                    { q: '"Rickets" is a Vitamin D deficiency disease found in:', o: ['Adults', 'Children', 'Only elderly women', 'Athletes'], a: 1, r: 'Rickets occurs during the growth phase in children, causing soft bones.' },
+                    { q: 'Bisphosphonates (e.g., Alendronate) work by:', o: ['Increasing calcium absorption', 'Decreasing bone resorption', 'Increasing PTH', 'Thinning the blood'], a: 1, r: 'They inhibit osteoclasts, thereby increasing bone density.' },
+                    { q: 'A patient taking Bisphosphonates must:', o: ['Lie down immediately', 'Take it with milk', 'Stand/Sit upright for 30 mins', 'Take it after a heavy meal'], a: 2, r: 'To prevent esophageal irritation and ensure proper absorption.' },
+                    { q: 'Secondary Hyperparathyroidism is often caused by:', o: ['Eating too much cheese', 'Chronic Renal Failure', 'Too much exercise', 'Vitamin C overdose'], a: 1, r: 'Kidney failure leads to low calcium, which overstimulates the parathyroid glands.' },
+                    { q: 'The normal serum calcium level is:', o: ['5–7 mg/dL', '8.5–10 mg/dL', '12–15 mg/dL', '100 mg/dL'], a: 1, r: 'This is the physiological range required for normal nerve and muscle function.' },
+                    { q: 'Which drug can cause Rickets by decreasing Vitamin D activation?', o: ['Aspirin', 'Valproic acid', 'Paracetamol', 'Penicillin'], a: 1, r: 'Some antiepileptic drugs like valproic acid interfere with Vitamin D metabolism.' },
+                    { q: 'Bone Resorption means:', o: ['Building new bone', 'Transfer of calcium from bone to blood', 'Strengthening the teeth', 'Vitamin D storage'], a: 1, r: 'Resorption is the process of breaking down bone tissue.' },
+                    { q: 'Calcitonin is secreted by which cells?', o: ['Beta cells', 'Parathyroid cells', 'Thyroid parafollicular cells', 'Liver cells'], a: 2, r: 'It is produced by the "C-cells" (parafollicular cells) of the thyroid gland.' },
+                    { q: 'Tetany is a condition characterized by muscle spasms due to:', o: ['Hypercalcemia', 'Hypocalcemia', 'High Vitamin D', 'Low PTH'], a: 1, r: 'Low calcium levels increase nerve excitability, causing spasms.' },
+                    { q: 'Which of the following increases Calcium absorption from the GIT?', o: ['PTH and Vitamin D', 'Calcitonin', 'Loop diuretics', 'Fiber'], a: 0, r: 'Both PTH and Vitamin D act on the intestines to enhance calcium uptake.' },
+                    { q: 'Osteomalacia is the adult version of:', o: ['Scurvy', 'Rickets', 'Diabetes', 'Anemia'], a: 1, r: 'It is the softening of bones in adults due to Vitamin D/Calcium deficiency.' },
+                    { q: 'Which drug is used to treat "Paget’s disease"?', o: ['Insulin', 'Calcitonin', 'Aspirin', 'Morphine'], a: 1, r: 'Calcitonin helps regulate the abnormal bone turnover found in Paget\'s disease.' },
+                    { q: '"Hypervitaminosis D" can lead to:', o: ['Weight gain', 'Renal stones and Polyuria', 'Low blood pressure', 'Better sleep'], a: 1, r: 'Excessive Vitamin D causes dangerously high calcium levels (Hypercalcemia), damaging the kidneys.' },
+                    { q: 'Osteoporosis is a high risk for:', o: ['Young athletes', 'Postmenopausal women', 'People who eat a lot of fish', 'Children'], a: 1, r: 'Decreased estrogen levels after menopause lead to increased bone loss.' },
+                    { q: 'Loop diuretics are used to treat:', o: ['Hypocalcemia', 'Hypercalcemia', 'Rickets', 'Osteoporosis'], a: 1, r: 'They help the kidneys excrete excess calcium.' },
+                    { q: '99% of body phosphorus is in the bones.', o: ['True', 'False'], a: 1, r: '85% is in bones, 99% Calcium.' },
+                    { q: 'PTH increases phosphate excretion by the kidney.', o: ['True', 'False'], a: 0, r: 'Correct mechanism.' },
+                    { q: 'Vitamin D2 comes from animal sources like cod liver oil.', o: ['True', 'False'], a: 1, r: 'D2 is from plants; D3 is from animals/skin.' },
+                    { q: 'Calcitriol is the active form of Vitamin D.', o: ['True', 'False'], a: 0, r: '1,25-dihydroxy Vitamin D.' },
+                    { q: 'Bisphosphonates should be taken after a large meal.', o: ['True', 'False'], a: 1, r: 'On an empty stomach.' },
+                    { q: 'Cortisone (Corticosteroids) increases calcium absorption.', o: ['True', 'False'], a: 1, r: 'It decreases absorption and increases resorption.' },
+                    { q: 'Osteoporosis increases the risk of fractures.', o: ['True', 'False'], a: 0, r: 'Bones become brittle.' },
+                    { q: 'PTH is controlled by the anterior pituitary gland.', o: ['True', 'False'], a: 1, r: 'Controlled directly by plasma calcium levels.' },
+                    { q: 'Calcitonin can be administered as a nasal spray.', o: ['True', 'False'], a: 0, r: 'Used for osteoporosis.' },
+                    { q: 'Fluorides can help reduce bone fractures.', o: ['True', 'False'], a: 0, r: 'Strengthen bone matrix.' }
+                ]}
+            ],
+            exams: [
+                // EXAM 1
+                { id: 'e1', title: 'Mock Exam 1: Standard', desc: 'Comprehensive Level: Standard. 40 Questions.', type: 'exam', duration: 45, questions: [
+                    { q: 'The analgesic effect of NSAIDs is primarily due to inhibition of:', o: ['Histamine', 'Prostaglandin synthesis', 'Opioid receptors', 'Vitamin K'], a: 1, r: 'NSAIDs stop prostaglandin creation which causes pain.' },
+                    { q: 'Which of the following is an IRREVERSIBLE inhibitor of COX enzymes?', o: ['Ibuprofen', 'Paracetamol', 'Aspirin', 'Diclofenac'], a: 2, r: 'Aspirin permanently acetylates the COX enzyme.' },
+                    { q: 'Paracetamol is NOT considered a typical NSAID because it has minimal:', o: ['Analgesic effect', 'Antipyretic effect', 'Anti-inflammatory effect', 'Central effect'], a: 2, r: 'It works centrally but not peripherally.' },
+                    { q: 'Morphine produces analgesia by binding to ______ receptors:', o: ['Alpha', 'Mu (μ)', 'Beta', 'Muscarinic'], a: 1, r: 'Mu receptors are the primary site for opioid analgesia.' },
+                    { q: 'A classic sign of morphine overdose is:', o: ['Dilated pupils', 'Pin-point pupils', 'High blood pressure', 'Rapid breathing'], a: 1, r: 'Miosis is a hallmark of opioid use.' },
+                    { q: 'Which drug is used as an antagonist to reverse morphine respiratory depression?', o: ['Fentanyl', 'Methadone', 'Naloxone', 'Codeine'], a: 2, r: 'Naloxone is a competitive antagonist.' },
+                    { q: 'The most widely used antiseptic in dentistry for oral rinses is:', o: ['Ethanol 70%', 'Chlorhexidine', 'Hydrogen peroxide', 'Cresol'], a: 1, r: 'Chlorhexidine is the gold standard oral antiseptic.' },
+                    { q: 'Substances that precipitate proteins to protect underlying tissues are called:', o: ['Emollients', 'Demulcents', 'Astringents', 'Disinfectants'], a: 2, r: 'Astringents like tannic acid precipitate proteins.' },
+                    { q: 'Local anesthesia is LESS effective in inflamed tissues because of:', o: ['High pH (Alkaline)', 'Low pH (Acidosis)', 'Increased blood flow', 'Cold temperature'], a: 1, r: 'Inflammation creates an acidic environment which ionizes the anesthetic.' },
+                    { q: 'Type 1 Diabetes Mellitus is primarily caused by:', o: ['Obesity', 'Insulin resistance', 'Autoimmune destruction of β-cells', 'Old age'], a: 2, r: 'Autoimmune reaction destroys insulin producing cells.' },
+                    { q: 'Which of the following is a "Biguanide" insulin sensitizer?', o: ['Glimepiride', 'Metformin', 'Acarbose', 'Sitagliptin'], a: 1, r: 'Metformin is the standard biguanide.' },
+                    { q: 'The insulin type used in emergency cases like Diabetic Ketoacidosis (DKA) is:', o: ['NPH (Intermediate)', 'Mixtard', 'Regular (Short-acting)', 'Glargine'], a: 2, r: 'Regular insulin is clear and fast-acting.' },
+                    { q: 'Vitamin K is necessary for the synthesis of which clotting factors?', o: ['I, II, III', 'II, VII, IX, X', 'VIII, IX, XI', 'V, VI, VII'], a: 1, r: 'Factors II, VII, IX, X are Vit K dependent.' },
+                    { q: 'Hemophilia A is a genetic deficiency of Factor:', o: ['VII', 'VIII', 'IX', 'XI'], a: 1, r: 'Hemophilia A is Factor VIII deficiency.' },
+                    { q: 'Which drug is an antiplasmin agent used to manage bleeding episodes?', o: ['Aspirin', 'Vitamin K', 'Tranexamic acid', 'Heparin'], a: 2, r: 'Tranexamic acid stops fibrinolysis.' },
+                    { q: 'Parathyroid hormone (PTH) increases blood calcium by:', o: ['Increasing bone accretion', 'Increasing bone resorption', 'Increasing calcium excretion', 'Decreasing Vit D activation'], a: 1, r: 'PTH pulls calcium from bones into the blood.' },
+                    { q: 'The hormone that lowers blood calcium and is secreted by the thyroid is:', o: ['PTH', 'Calcitonin', 'Glucagon', 'Insulin'], a: 1, r: 'Calcitonin lowers blood calcium.' },
+                    { q: 'Vitamin D deficiency in children causes:', o: ['Osteomalacia', 'Osteoporosis', 'Rickets', 'Tetany'], a: 2, r: 'Rickets is the pediatric form of Vit D deficiency.' },
+                    { q: 'Patients taking Bisphosphonates must remain upright to avoid:', o: ['Dizziness', 'Esophageal irritation', 'Diarrhea', 'Muscle cramps'], a: 1, r: 'Bisphosphonates can damage the esophagus if they sit in it.' },
+                    { q: 'Which drug is contraindicated in children with viral infections due to Reye’s syndrome?', o: ['Paracetamol', 'Aspirin', 'Ibuprofen', 'Celecoxib'], a: 1, r: 'Aspirin is linked to Reye\'s syndrome in kids.' },
+                    { q: 'Morphine is contraindicated in head injury because it increases:', o: ['Heart rate', 'Intracranial pressure', 'Blood sugar', 'Pupil size'], a: 1, r: 'Morphine causes CO2 retention and vasodilation, increasing ICP.' },
+                    { q: 'The "colloidal solutions" that protect mucous membranes are:', o: ['Demulcents', 'Emollients', 'Antiseptics', 'Coagulants'], a: 0, r: 'Demulcents soothe mucous membranes.' },
+                    { q: 'Glucagon is secreted by which pancreatic cells?', o: ['Beta cells', 'Alpha cells', 'Delta cells', 'F-cells'], a: 1, r: 'Alpha cells secrete glucagon.' },
+                    { q: 'Thrombocytopenia is a condition where ______ are decreased.', o: ['Red blood cells', 'White blood cells', 'Platelets', 'Clotting factors'], a: 2, r: 'Thrombo = platelet, penia = low.' },
+                    { q: 'The active form of Vitamin D activated in the kidney is:', o: ['Calcifediol', 'Calcitriol', 'Cholecalciferol', 'Ergocalciferol'], a: 1, r: 'Calcitriol is 1,25-dihydroxy Vitamin D.' },
+                    { q: 'Which drug is a "Selective COX-2 inhibitor"?', o: ['Aspirin', 'Ibuprofen', 'Celecoxib', 'Naproxen'], a: 2, r: 'Celecoxib selectively targets COX-2.' },
+                    { q: 'Morphine causes constipation by ______ GI motility.', o: ['Increasing', 'Decreasing', 'Not affecting', 'Stopping'], a: 1, r: 'Opioids slow down gut movement.' },
+                    { q: 'Alcohol at 70% concentration is used as:', o: ['Local anesthetic', 'Antiseptic and cleansing agent', 'Emollient', 'Coagulant'], a: 1, r: '70% alcohol is the optimal antiseptic concentration.' },
+                    { q: 'Which of the following is a symptom of "Tetany"?', o: ['Weight loss', 'Muscle spasms/Cramps', 'Polyuria', 'Hypertension'], a: 1, r: 'Low calcium causes nerve excitability and spasms.' },
+                    { q: 'Mixtard 70/30 insulin consists of 70% ______ and 30% ______.', o: ['Regular, NPH', 'NPH, Regular', 'Regular, Glargine', 'Insulin, Water'], a: 1, r: 'Mixtard is a premix of intermediate (NPH) and short acting.' },
+                    { q: 'Inflammation is the body’s natural process for healing.', o: ['True', 'False'], a: 0, r: 'It is a defense mechanism.' },
+                    { q: 'Morphine is highly effective in treating itching.', o: ['True', 'False'], a: 1, r: 'Morphine releases histamine, which can cause itching.' },
+                    { q: 'Antiseptics are substances applied to inert objects like instruments.', o: ['True', 'False'], a: 1, r: 'Disinfectants are for objects, antiseptics for living tissue.' },
+                    { q: 'Type 2 DM is the commonest form of diabetes.', o: ['True', 'False'], a: 0, r: 'Type 2 accounts for ~90% of cases.' },
+                    { q: 'Hemophilia B is also called Christmas Disease.', o: ['True', 'False'], a: 0, r: 'Hemophilia B is Factor IX deficiency (Christmas disease).' },
+                    { q: 'Calcitonin increases bone resorption.', o: ['True', 'False'], a: 1, r: 'Calcitonin decreases bone resorption (lowers blood calcium).' },
+                    { q: 'Ibuprofen is safe for asthmatic patients.', o: ['True', 'False'], a: 1, r: 'NSAIDs can induce bronchospasm in asthmatics.' },
+                    { q: 'Morphine crosses the placenta and can cause neonatal asphyxia.', o: ['True', 'False'], a: 0, r: 'Opioids cross the placenta and depress fetal respiration.' },
+                    { q: 'Vitamin K is a water-soluble vitamin.', o: ['True', 'False'], a: 1, r: 'Vitamin K is fat-soluble.' },
+                    { q: 'Bisphosphonates should be taken on an empty stomach.', o: ['True', 'False'], a: 0, r: 'They must be taken on an empty stomach to ensure absorption.' }
+                ]},
+                // EXAM 2
+                { id: 'e2', title: 'Mock Exam 2: Advanced', desc: 'Clinical Applications & Contraindications. 40 Questions.', type: 'exam', duration: 45, questions: [
+                    { q: 'Aspirin should be stopped ______ days before dental surgery.', o: ['1–2', '3–5', '7–10', '14'], a: 2, r: 'Requires 7-10 days for platelet turnover.' },
+                    { q: 'Which of the following is a systemic effect of Insulin?', o: ['Lipodystrophy', 'Hypoglycemic coma', 'Allergic reaction', 'Infection'], a: 1, r: 'Too much insulin causes hypoglycemia.' },
+                    { q: 'The principal cause of death in morphine overdose is:', o: ['Cardiac arrest', 'Respiratory depression', 'Renal failure', 'Convulsions'], a: 1, r: 'Depression of the respiratory center.' },
+                    { q: 'Hydrogen peroxide is used to remove ear wax and slough due to its ______ action.', o: ['Cooling', 'Oily', 'Effervescent (loosening)', 'Anesthetic'], a: 2, r: 'Bubbling action mechanically cleans.' },
+                    { q: 'Which drug inhibits the α-Glucosidase enzyme in intestine?', o: ['Metformin', 'Acarbose', 'Sitagliptin', 'Exenatide'], a: 1, r: 'Acarbose slows carb digestion.' },
+                    { q: 'In hemophilia, "Fresh Plasma" is used because it contains:', o: ['Platelets', 'Vitamin K', 'Clotting factors', 'Iron'], a: 2, r: 'Plasma contains all the clotting factors.' },
+                    { q: '"Osteomalacia" refers to bone softening in:', o: ['Children', 'Adults', 'Infants', 'Athletes'], a: 1, r: 'Adult version of Rickets.' },
+                    { q: 'Paracetamol works primarily on which COX enzyme in CNS?', o: ['COX-1', 'COX-2', 'COX-3', 'COX-4'], a: 2, r: 'Central COX-3.' },
+                    { q: 'Which opioid is used as substitution therapy for heroin addiction?', o: ['Morphine', 'Methadone', 'Fentanyl', 'Naloxone'], a: 1, r: 'Long acting to reduce withdrawal.' },
+                    { q: 'Astringents like Tannic acid are used to treat:', o: ['Diabetes', 'Bleeding gums', 'Asthma', 'Fever'], a: 1, r: 'Protein precipitation stops bleeding.' },
+                    { q: 'Type 2 DM patients are often treated with oral drugs because they have:', o: ['No insulin at all', 'Insulin resistance but present insulin', 'Viral infections', 'High Vitamin K'], a: 1, r: 'They have insulin, but it doesn\'t work well.' },
+                    { q: 'Deficiency of Factor IX leads to:', o: ['Hemophilia A', 'Hemophilia B', 'Hemophilia C', 'Thrombocytopenia'], a: 1, r: 'Christmas disease.' },
+                    { q: '"Secondary Hyperparathyroidism" is a common response to:', o: ['High calcium', 'Hypocalcemia (e.g., in renal failure)', 'Excessive Vit D', 'Obesity'], a: 1, r: 'Kidney failure lowers calcium, stimulating PTH.' },
+                    { q: 'Which NSAID is considered safe for asthmatic patients?', o: ['Ibuprofen', 'Aspirin', 'Paracetamol', 'Diclofenac'], a: 2, r: 'Does not induce bronchoconstriction.' },
+                    { q: 'Morphine causes euphoria by decreasing the levels of:', o: ['Dopamine', 'Norepinephrine (NE)', 'Acetylcholine', 'Serotonin'], a: 1, r: 'Decreased NE causes emotional relief.' },
+                    { q: 'Which substance is used as a disinfectant for surgical instruments (utensils)?', o: ['Chlorhexidine', 'Cresol', 'Lanolin', 'Olive oil'], a: 1, r: 'Cresol is a strong disinfectant.' },
+                    { q: 'Insulin secretagogues like "Sulphonylureas" work by:', o: ['Increasing insulin sensitivity', 'Stimulating β-cells to release insulin', 'Blocking glucose absorption', 'Reducing Glucagon'], a: 1, r: 'Stimulate secretion.' },
+                    { q: 'Vitamin K deficiency is common in newborns because:', o: ['They eat too much fat', 'Their gut bacteria are not yet developed', 'They have high PTH', 'They exercise too much'], a: 1, r: 'Sterile gut lacks Vitamin K producing bacteria.' },
+                    { q: '"Hypercalcemia" (High blood calcium) can be treated with:', o: ['PTH', 'Vitamin D', 'Calcitonin and Loop diuretics', 'Calcium supplements'], a: 2, r: 'Calcitonin lowers Ca, Loop diuretics excrete it.' },
+                    { q: 'Aspirin causes bleeding by ______ inhibition of platelet aggregation.', o: ['Reversible', 'Irreversible', 'Partial', 'Weak'], a: 1, r: 'Irreversible COX-1 inhibition.' },
+                    { q: 'The "Chemoreceptor Trigger Zone (CTZ)" stimulation by morphine leads to:', o: ['Sleep', 'Analgesia', 'Nausea and vomiting', 'Coughing'], a: 2, r: 'CTZ controls vomiting.' },
+                    { q: 'Dettol (Chloroxylenol) is used for:', o: ['Internal use', 'Surgical antisepsis and skin cream', 'Eye drops', 'Treating ulcers'], a: 1, r: 'Topical antiseptic.' },
+                    { q: 'Which condition is a contraindication for Bisphosphonates?', o: ['Peptic ulcer', 'Fever', 'Headache', 'Infection'], a: 0, r: 'Esophageal irritation risk.' },
+                    { q: 'Morphine binds to opioid receptors in the ______ to decrease Substance P.', o: ['Heart', 'Spinal cord', 'Liver', 'Stomach'], a: 1, r: 'Spinal pain transmission.' },
+                    { q: '"Lanolin" and "Soft Paraffin" are examples of:', o: ['Demulcents', 'Antiseptics', 'Emollients', 'Astringents'], a: 2, r: 'Softening agents.' },
+                    { q: 'Which drug is an "Incretin Mimetic"?', o: ['Metformin', 'Liraglutide', 'Gliclazide', 'Acarbose'], a: 1, r: 'GLP-1 agonist.' },
+                    { q: 'Vitamin K1 (Phytonadione) is obtained from:', o: ['Animal sources', 'Plant sources', 'Synthetic only', 'Bacteria only'], a: 1, r: 'Plants.' },
+                    { q: 'High doses of Vitamin D (Hypervitaminosis D) can cause:', o: ['Weight gain', 'Renal stones and Polyuria', 'Low calcium', 'Bradycardia'], a: 1, r: 'Hypercalcemia effects.' },
+                    { q: 'Which drug is used for "Deep visceral pain"?', o: ['Paracetamol', 'Ibuprofen', 'Morphine', 'Aspirin'], a: 2, r: 'Opioids for severe pain.' },
+                    { q: 'Formaldehyde is a type of ______ disinfectant.', o: ['Alcohol', 'Aldehyde', 'Halogen', 'Biguanide'], a: 1, r: 'Chemical class.' },
+                    { q: 'Paracetamol has a strong anti-inflammatory effect.', o: ['True', 'False'], a: 1, r: 'Minimal anti-inflammatory effect.' },
+                    { q: 'Morphine should not be used after eye operations because it decreases IOP.', o: ['True', 'False'], a: 0, r: 'It actually increases IOP, so contraindicated in glaucoma/eye surgery.' },
+                    { q: 'Biguanides (Metformin) increase insulin secretion from pancreas.', o: ['True', 'False'], a: 1, r: 'They increase sensitivity, not secretion.' },
+                    { q: 'Hemophilia C is the most common type of hemophilia.', o: ['True', 'False'], a: 1, r: 'A is most common.' },
+                    { q: 'Estrogens help prevent bone resorption in postmenopausal women.', o: ['True', 'False'], a: 0, r: 'Bone protective effect.' },
+                    { q: 'Aspirin is safe for children with fever and viral infections.', o: ['True', 'False'], a: 1, r: 'Reye\'s syndrome risk.' },
+                    { q: 'Fentanyl is 100 times more potent than morphine.', o: ['True', 'False'], a: 0, r: 'Correct potency.' },
+                    { q: 'Ethanol 70% is an effective hand sanitizer.', o: ['True', 'False'], a: 0, r: 'Commonly used.' },
+                    { q: 'Glimepiride is a non-sulphonylurea drug.', o: ['True', 'False'], a: 1, r: 'It is a sulphonylurea.' },
+                    { q: 'Vitamin D increases calcium absorption from the GIT.', o: ['True', 'False'], a: 0, r: 'It promotes absorption.' }
+                ]},
+                // EXAM 3
+                { id: 'e3', title: 'Mock Exam 3: Professional', desc: 'Mechanisms and Case-Based Scenarios. 40 Questions.', type: 'exam', duration: 45, questions: [
+                    { q: 'COX-1 inhibition by Aspirin is primarily responsible for:', o: ['Fever reduction', 'Antiplatelet effect and GI side effects', 'Pain relief only', 'Muscle growth'], a: 1, r: 'Constitutive enzyme, protects stomach, clots platelets.' },
+                    { q: 'Morphine-induced "Miosis" is due to stimulation of the ______ nerve.', o: ['Optic', 'Oculomotor (3rd cranial)', 'Vagus', 'Trigeminal'], a: 1, r: 'Edinger-Westphal nucleus.' },
+                    { q: 'A 28-year-old pregnant woman in her 3rd trimester should avoid NSAIDs to prevent:', o: ['Excessive fetal growth', 'Bleeding and complications', 'Tooth decay', 'Hair loss'], a: 1, r: 'Premature closure of ductus arteriosus and bleeding.' },
+                    { q: 'Potassium Permanganate at high concentrations can cause:', o: ['Soft skin', 'Tissue burns', 'Numbness', 'Increased bleeding'], a: 1, r: 'Oxidizing agent causes burns.' },
+                    { q: 'The primary pathogenesis of Type 2 DM involves:', o: ['Viral destruction of islets', 'Insulin receptor and signaling abnormalities', 'Lack of Glucagon', 'Vitamin K deficiency'], a: 1, r: 'Insulin resistance.' },
+                    { q: 'Thrombin converts ______ into ______ to form a clot.', o: ['Prothrombin → Thrombin', 'Fibrinogen → Fibrin', 'Platelets → Fibrin', 'Calcium → Prothrombin'], a: 1, r: 'Final step in coagulation.' },
+                    { q: 'PTH binds to receptors to increase which intracellular messenger?', o: ['Calcium', 'cAMP', 'ATP', 'Insulin'], a: 1, r: 'Secondary messenger pathway.' },
+                    { q: 'Ibuprofen causes bronchoconstriction by shifting arachidonic acid to the ______ pathway.', o: ['COX', 'Lipoxygenase (Leukotrienes)', 'Glycolytic', 'Metabolic'], a: 1, r: 'Leukotrienes cause bronchospasm.' },
+                    { q: 'A patient with "Pin-point pupils, Respiratory depression, and Needle marks" likely has:', o: ['Aspirin toxicity', 'Opioid overdose', 'Diabetes', 'Calcium deficiency'], a: 1, r: 'Opioid triad.' },
+                    { q: 'Chlorhexidine mouthwash concentration is typically:', o: ['1–2%', '0.12–0.2%', '5–10%', '70%'], a: 1, r: 'Standard oral rinse concentration.' },
+                    { q: '"Insulin resistance" means the body cells ______ to insulin.', o: ['Respond excessively', 'Fail to respond normally', 'Destroy', 'Produce'], a: 1, r: 'Reduced sensitivity.' },
+                    { q: 'Factor VIII is used to treat:', o: ['Hemophilia A', 'Hemophilia B', 'Hemophilia C', 'Liver disease'], a: 0, r: 'Replacement therapy.' },
+                    { q: 'Which drug is used for "Secondary hyperparathyroidism" in renal failure?', o: ['Aspirin', 'Vitamin D (Calcitriol)', 'Insulin', 'Morphine'], a: 1, r: 'Active Vit D suppresses PTH.' },
+                    { q: 'Paracetamol has "Minimal" anti-inflammatory effect because it doesn\'t inhibit COX in:', o: ['The Brain', 'Peripheral tissues', 'The Spinal cord', 'The Liver'], a: 1, r: 'It acts centrally, not peripherally.' },
+                    { q: 'Morphine stimulates the ______ nucleus, causing bradycardia.', o: ['Oculomotor', 'Vagus', 'Vasomotor', 'Respiratory'], a: 1, r: 'Parasympathetic stimulation.' },
+                    { q: '"Egg white" and "Milk" are examples of:', o: ['Emollients', 'Domestic Demulcents', 'Antiseptics', 'Coagulants'], a: 1, r: 'Protective colloids.' },
+                    { q: 'Which insulin has an onset of 15 minutes?', o: ['Regular', 'Ultra-Short Acting (Rapid)', 'NPH', 'Mixtard'], a: 1, r: 'Lispro/Aspart.' },
+                    { q: 'In hemostasis, the "first stage of wound healing" is:', o: ['Fibrinolysis', 'Blood coagulation', 'Nerve repair', 'Scar formation'], a: 1, r: 'Coagulation stops bleeding.' },
+                    { q: 'Calcitonin is used in "Paget’s disease" because it:', o: ['Increases bone resorption', 'Inhibits osteoclast activity', 'Increases calcium absorption', 'Lowers blood sugar'], a: 1, r: 'Reduces high bone turnover.' },
+                    { q: 'Diclofenac and Naproxen are frequently used in dentistry to control:', o: ['Bacterial infections', 'Post-operative pain and inflammation', 'Bleeding', 'Plaque'], a: 1, r: 'NSAID action.' },
+                    { q: 'Morphine causes hypothermia by affecting the ______ center.', o: ['Cough', 'Heat regulating', 'Respiratory', 'Vasomotor'], a: 1, r: 'Hypothalamus.' },
+                    { q: 'Which of the following is a "Local Coagulant"?', o: ['Thrombin powder', 'Glycerin', 'Alcohol', 'Zinc sulphate'], a: 0, r: 'Topical hemostatic.' },
+                    { q: '"Sitagliptin" works by inhibiting which enzyme?', o: ['COX-2', 'DPP-4', 'Alpha-glucosidase', 'Prothrombinase'], a: 1, r: 'Incretin enhancer.' },
+                    { q: 'Christmas disease is a deficiency of Factor ______:', o: ['VIII', 'IX', 'XI', 'VII'], a: 1, r: 'Hemophilia B.' },
+                    { q: '"Osteoporosis" is defined by a decrease in:', o: ['Blood sugar', 'Bone Mineral Density (BMD)', 'Vitamin K', 'Heart rate'], a: 1, r: 'Bone mass loss.' },
+                    { q: 'Which drug is used to improve pain control when a patient develops morphine tolerance?', o: ['Codeine', 'Fentanyl', 'Aspirin', 'Meperidine'], a: 1, r: 'Rotation to more potent opioid.' },
+                    { q: 'The process of converting blood from liquid to solid state is called:', o: ['Hemolysis', 'Coagulation', 'Hemostasis', 'Dialysis'], a: 1, r: 'Clotting process.' },
+                    { q: 'Vitamin D3 (Cholecalciferol) can be obtained from:', o: ['Sun (UV) and Cod liver oil', 'Plants only', 'Antibiotics', 'Water'], a: 0, r: 'Synthesis in skin or animal sources.' },
+                    { q: 'NSAIDs should be avoided in patients with:', o: ['Peptic ulcers', 'Dental pain', 'Fever', 'Inflammation'], a: 0, r: 'Risk of GI bleed/ulcer.' },
+                    { q: 'Morphine "Narcosis" contributes to:', o: ['Itching', 'Analgesia', 'Diarrhea', 'Mydriasis'], a: 1, r: 'State of sleep/drowsiness.' },
+                    { q: 'Aspirin inhibits COX enzymes reversibly.', o: ['True', 'False'], a: 1, r: 'It is irreversible.' },
+                    { q: 'Morphine is effective in treating itching.', o: ['True', 'False'], a: 1, r: 'It can cause itching.' },
+                    { q: 'Ethanol disinfects external surfaces of equipment.', o: ['True', 'False'], a: 0, r: 'It is a disinfectant.' },
+                    { q: 'Type 1 DM is associated with obesity.', o: ['True', 'False'], a: 1, r: 'Type 2 is associated with obesity.' },
+                    { q: 'Tranexamic acid inhibits fibrinolysis.', o: ['True', 'False'], a: 0, r: 'Anti-fibrinolytic.' },
+                    { q: 'High Ca levels lead to increased PTH secretion.', o: ['True', 'False'], a: 1, r: 'Low Ca stimulates PTH.' },
+                    { q: 'Paracetamol is safe for pregnant women.', o: ['True', 'False'], a: 0, r: 'Safest analgesic.' },
+                    { q: 'Morphine depresses the cough center (Antitussive).', o: ['True', 'False'], a: 0, r: 'Suppresses cough reflex.' },
+                    { q: 'Meglitinides are insulin sensitizers.', o: ['True', 'False'], a: 1, r: 'They are secretagogues.' },
+                    { q: 'Vitamin D deficiency in adults causes Osteomalacia.', o: ['True', 'False'], a: 0, r: 'Softening of bones.' }
+                ]}
+            ]
+        };
+
+        /* --- APP LOGIC --- */
+        const app = {
+            currentQuiz: null,
+            currentQuestionIndex: 0,
+            userAnswers: [],
+            isReviewMode: false,
+            timer: null,
+            timeRemaining: 0,
+
+            init: function() {
+                this.renderDashboard();
+            },
+
+            renderDashboard: function() {
+                const secGrid = document.getElementById('sections-grid');
+                const exGrid = document.getElementById('exams-grid');
+                secGrid.innerHTML = '';
+                exGrid.innerHTML = '';
+
+                DB.sections.forEach(s => {
+                    const el = document.createElement('div');
+                    el.className = 'card';
+                    el.innerHTML = `<h3>${s.title}</h3><p>${s.desc}</p><div class="card-footer"><span class="badge practice">Practice</span><span>${s.questions.length} Questions</span></div>`;
+                    el.onclick = () => this.startQuiz(s);
+                    secGrid.appendChild(el);
+                });
+
+                DB.exams.forEach(e => {
+                    const el = document.createElement('div');
+                    el.className = 'card exam';
+                    el.innerHTML = `<h3>${e.title}</h3><p>${e.desc}</p><div class="card-footer"><span class="badge exam">Exam</span><span>${e.questions.length} Qs • ${e.duration} Mins</span></div>`;
+                    el.onclick = () => this.startQuiz(e);
+                    exGrid.appendChild(el);
+                });
+            },
+
+            startQuiz: function(quiz) {
+                this.currentQuiz = quiz;
+                this.currentQuestionIndex = 0;
+                this.userAnswers = new Array(quiz.questions.length).fill(null);
+                this.isReviewMode = false;
+                this.timeRemaining = quiz.duration * 60;
+
+                document.getElementById('dashboard').style.display = 'none';
+                document.getElementById('results-view').style.display = 'none';
+                document.getElementById('quiz-container').style.display = 'block';
+
+                // Timer Logic
+                const timerEl = document.getElementById('timer');
+                if (quiz.type === 'exam') {
+                    timerEl.style.display = 'block';
+                    this.timer = setInterval(() => {
+                        this.timeRemaining--;
+                        const m = Math.floor(this.timeRemaining / 60);
+                        const s = this.timeRemaining % 60;
+                        timerEl.textContent = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                        if (this.timeRemaining <= 0) this.finishQuiz();
+                    }, 1000);
+                } else {
+                    timerEl.style.display = 'none';
+                }
+
+                this.renderQuestion();
+            },
+
+            renderQuestion: function() {
+                const qData = this.currentQuiz.questions[this.currentQuestionIndex];
+                const isExam = this.currentQuiz.type === 'exam';
+                const answered = this.userAnswers[this.currentQuestionIndex] !== null;
+
+                // Update Progress
+                const pct = (this.currentQuestionIndex / this.currentQuiz.questions.length) * 100;
+                document.getElementById('progress-fill').style.width = `${pct}%`;
+
+                // Text
+                document.getElementById('question-text').textContent = `${this.currentQuestionIndex + 1}. ${qData.q}`;
+
+                // Options
+                const list = document.getElementById('options-list');
+                list.innerHTML = '';
+                qData.o.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt;
+
+                    if (answered) {
+                        btn.disabled = true;
+                        // If Practice OR (Exam AND Review Mode): Show True Colors
+                        if (!isExam || this.isReviewMode) {
+                            if (idx === qData.a) btn.classList.add('correct');
+                            else if (idx === this.userAnswers[this.currentQuestionIndex]) btn.classList.add('wrong');
+                        } 
+                        // If Exam AND Not Review: Just show selection
+                        else if (isExam && !this.isReviewMode) {
+                            if (idx === this.userAnswers[this.currentQuestionIndex]) btn.classList.add('selected');
+                        }
+                    } else {
+                        // Not answered
+                        btn.onclick = () => this.handleAnswer(idx);
+                    }
+                    list.appendChild(btn);
+                });
+
+                // Explanation Box
+                const expBox = document.getElementById('explanation-box');
+                const expText = document.getElementById('explanation-text');
+                
+                // Show reason if: (Practice & Answered) OR (Review Mode)
+                if ((!isExam && answered) || this.isReviewMode) {
+                    expBox.style.display = 'block';
+                    expText.textContent = qData.r;
+                } else {
+                    expBox.style.display = 'none';
+                }
+
+                // Next Button
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.disabled = !answered;
+                nextBtn.textContent = (this.currentQuestionIndex === this.currentQuiz.questions.length - 1) ? "Finish" : "Next Question";
+            },
+
+            handleAnswer: function(idx) {
+                this.userAnswers[this.currentQuestionIndex] = idx;
+                
+                // If practice, calculate score immediately
+                if (this.currentQuiz.type === 'practice') {
+                    const q = this.currentQuiz.questions[this.currentQuestionIndex];
+                    if (idx === q.a) {
+                        // Simple local tracking not needed, calculate at end
+                    }
+                }
+                this.renderQuestion();
+            },
+
+            nextQuestion: function() {
+                if (this.currentQuestionIndex < this.currentQuiz.questions.length - 1) {
+                    this.currentQuestionIndex++;
+                    this.renderQuestion();
+                } else {
+                    this.finishQuiz();
+                }
+            },
+
+            finishQuiz: function() {
+                clearInterval(this.timer);
+                document.getElementById('quiz-container').style.display = 'none';
+                document.getElementById('results-view').style.display = 'block';
+
+                let correct = 0;
+                this.currentQuiz.questions.forEach((q, i) => {
+                    if (this.userAnswers[i] === q.a) correct++;
+                });
+                
+                const pct = Math.round((correct / this.currentQuiz.questions.length) * 100);
+                document.getElementById('score-number').textContent = `${pct}%`;
+                document.getElementById('score-circle').style.background = `conic-gradient(var(--primary) ${pct}%, var(--bg) ${pct}%)`;
+
+                const msgEl = document.getElementById('result-message');
+                if (pct >= 90) msgEl.textContent = "Excellent Performance! You have mastered this topic.";
+                else if (pct >= 70) msgEl.textContent = "Good job! A little more review and you'll be perfect.";
+                else msgEl.textContent = "Keep practicing. Review the explanations to improve.";
+
+                // Save to LocalStorage
+                const history = JSON.parse(localStorage.getItem('pharmaHistory') || '[]');
+                history.push({
+                    title: this.currentQuiz.title,
+                    score: pct,
+                    date: new Date().toLocaleDateString()
+                });
+                localStorage.setItem('pharmaHistory', JSON.stringify(history));
+                
+                // Show Toast
+                const t = document.getElementById('toast');
+                t.style.opacity = '1';
+                setTimeout(() => t.style.opacity = '0', 3000);
+            },
+
+            reviewMode: function() {
+                this.currentQuestionIndex = 0;
+                this.isReviewMode = true;
+                document.getElementById('results-view').style.display = 'none';
+                document.getElementById('quiz-container').style.display = 'block';
+                this.renderQuestion();
+            },
+
+            exitQuiz: function() {
+                if(confirm("Are you sure you want to exit? Progress will be lost.")) {
+                    clearInterval(this.timer);
+                    this.showDashboard();
+                }
+            },
+
+            showDashboard: function() {
+                document.getElementById('quiz-container').style.display = 'none';
+                document.getElementById('results-view').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+
+    </script>
+</body>
+</html>
